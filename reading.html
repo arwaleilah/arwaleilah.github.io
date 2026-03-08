@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reading — Arwa L. Adib</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --cream:        #f2f4f1;
+      --ink:          #151a16;
+      --ink-mid:      #404840;
+      --ink-low:      #7d8880;
+      --accent:       #3d6b4f;
+      --accent-light: #c8ddd0;
+      --border:       #d4dbd5;
+      --serif: 'Cormorant Garamond', Georgia, serif;
+      --sans:  'DM Sans', system-ui, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--cream);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.75;
+      font-weight: 300;
+      -webkit-font-smoothing: antialiased;
+      cursor: none;
+    }
+
+    #gaze-cursor {
+      position: fixed;
+      width: 8px; height: 8px;
+      background: var(--accent);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.08s ease, opacity 0.2s;
+      mix-blend-mode: multiply;
+    }
+    #gaze-cursor::after {
+      content: '';
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 28px; height: 28px;
+      border: 1px solid var(--accent);
+      border-radius: 50%;
+      opacity: 0.35;
+    }
+    body:has(a:hover) #gaze-cursor { transform: translate(-50%, -50%) scale(1.8); }
+
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      padding: 1.25rem 0;
+      background: rgba(242, 244, 241, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    nav .inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .nav-name {
+      font-family: var(--serif);
+      font-size: 1.05rem;
+      font-weight: 400;
+      text-decoration: none;
+      color: var(--ink);
+    }
+    .back-link {
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: var(--ink-mid);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: color 0.2s;
+    }
+    .back-link:hover { color: var(--accent); }
+
+    .page-header {
+      padding: 7rem 2rem 3rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .page-header .section-label {
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 400;
+      margin-bottom: 0.75rem;
+    }
+    .page-header h1 {
+      font-family: var(--serif);
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 300;
+      line-height: 1.2;
+      color: var(--ink);
+      margin-bottom: 0.75rem;
+    }
+    .page-header p {
+      color: var(--ink-low);
+      font-size: 0.9rem;
+      max-width: 480px;
+    }
+
+    .divider {
+      max-width: 1100px;
+      margin: 0 auto 3.5rem;
+      border: none;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Section headings (Fiction / Non-Fiction) */
+    .book-section {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 2rem;
+    }
+    .book-section + .book-section {
+      margin-top: 4rem;
+    }
+    .book-section-header {
+      display: flex;
+      align-items: baseline;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    .book-section-header h2 {
+      font-family: var(--serif);
+      font-size: 1.6rem;
+      font-weight: 300;
+      color: var(--ink);
+      line-height: 1;
+    }
+    .book-section-header .count {
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-low);
+    }
+
+    /* 3-col grid — 2 rows of 3 */
+    .book-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+    @media (max-width: 580px) { .book-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .photo-card {
+      border-radius: 6px;
+      overflow: hidden;
+      background: #fff;
+      border: 1px solid var(--border);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      cursor: none;
+    }
+    .photo-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 32px rgba(21, 26, 22, 0.1);
+    }
+    .photo-card img {
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      display: block;
+      object-fit: cover;
+      cursor: none;
+    }
+    .photo-caption {
+      padding: 0.75rem 1rem 0.9rem;
+    }
+    .photo-caption strong {
+      display: block;
+      font-family: var(--serif);
+      font-size: 1rem;
+      font-weight: 400;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+    .photo-caption span {
+      font-size: 0.78rem;
+      color: var(--ink-low);
+    }
+
+    /* Bottom padding */
+    .bottom-spacer { height: 5rem; }
+
+    /* Lightbox */
+    #lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(21, 26, 22, 0.88);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    #lightbox.open { display: flex; }
+    #lightbox img {
+      max-width: 90vw;
+      max-height: 85vh;
+      object-fit: contain;
+      border-radius: 4px;
+    }
+    #lightbox-caption {
+      position: fixed;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      color: #fff;
+      font-family: var(--serif);
+      font-size: 1.1rem;
+      text-align: center;
+      opacity: 0.9;
+      white-space: nowrap;
+    }
+    #lightbox-close {
+      position: fixed;
+      top: 1.5rem; right: 1.5rem;
+      background: none;
+      border: none;
+      color: #fff;
+      font-size: 1.5rem;
+      cursor: none;
+      opacity: 0.7;
+      transition: opacity 0.2s;
+      line-height: 1;
+    }
+    #lightbox-close:hover { opacity: 1; }
+
+    @media (max-width: 680px) {
+      body { cursor: auto; }
+      #gaze-cursor { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="gaze-cursor"></div>
+
+  <nav>
+    <div class="inner">
+      <a href="index.html" class="nav-name">Arwa L. Adib</a>
+      <a href="index.html#misc" class="back-link">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        Back
+      </a>
+    </div>
+  </nav>
+
+  <header class="page-header">
+    <p class="section-label">Beyond the lab</p>
+    <h1>Reading</h1>
+    <p>Recent books I've loved — fiction, non-fiction, and everything that's made me think differently.</p>
+  </header>
+  <hr class="divider" />
+
+  <!-- ── Fiction ─────────────────────────────────────────── -->
+  <section class="book-section">
+    <div class="book-section-header">
+      <h2>Fiction</h2>
+      <span class="count">6 books</span>
+    </div>
+    <div class="book-grid">
+
+      <div class="photo-card">
+        <img src="fiction%20books/91KugvH%2BFwL._AC_UF1000,1000_QL80_.jpg" alt="Fiction book" loading="lazy" />
+        <div class="photo-caption">
+          <strong>Tomorrow, And Tomorrow, And Tomorrow</strong>
+          <span>Gabrielle Zevin</span>
+        </div>
+      </div>
+
+      <div class="photo-card">
+        <img src="fiction%20books/91tO-JfljLL._AC_UF1000,1000_QL80_.jpg" alt="Fiction book" loading="lazy" />
+        <div class="photo-caption">
+          <strong>Mexican Gothic</strong>
+          <span>Silvia Moreno-Garcia</span>
+        </div>
+      </div>
+
+      <div class="photo-card">
+        <img src="fiction%20books/9780316556323.jpg.webp" alt="Fiction book" loading="lazy" />
+        <div class="photo-caption">
+          <strong>Circe</strong>
+          <span>Madeline Miller</span>
+        </div>
+      </div>
+
+      <div class="photo-card">
+        <img src="fiction%20books/9781250337825.jpg.avif" alt="Fiction book" loading="lazy" />
+        <div class="photo-caption">
+          <strong>My Husband's Wife</strong>
+          <span>Alice Feeney</span>
+        </div>
+      </div>
+
+      <div class="photo-card">
+        <img src="fiction%20books/GUEST_a59fead5-d9b8-4c2d-a244-3e0fad8b2117.avif" alt="Fiction book" loading="lazy" />
+        <div class="photo-caption">
+          <strong>The Seven Husbands of Evelyn Hugo</strong>
+          <span>Taylor Jenkins Reid</span> 
+        </div>
+      </div>
+
+      <div class="photo-card">
+        <img src="fiction%20books/A14-Fo6WbiL._AC_UF1000,1000_QL80_.jpg" alt="Fiction book" loading="lazy" />
+        <div class="photo-caption">
+          <strong>The City of Brass</strong>
+          <span>S.A. Chakraborty</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── Non-Fiction ─────────────────────────────────────── -->
+  <section class="book-section">
+    <div class="book-section-header">
+      <h2>Non-Fiction</h2>
+      <span class="count">6 books</span>
+    </div>
+    <div class="book-grid">
+
+    <div class="photo-card">
+        <img src="non%20fiction%20books/81hnpMoaHiL._SL1500_.jpg" alt="Non-fiction book" loading="lazy" />
+        <div class="photo-caption">
+          <strong>Being You</strong>
+          <span>Anil Seth</span>
+        </div>
+      </div>
+
+      <div class="photo-card">
+        <img src="non%20fiction%20books/81-jTIGG6nL._AC_UF1000,1000_QL80_.jpg" alt="Non-fiction book" loading="lazy" />
+        <div class="photo-caption">
+          <strong>Pieces You'll Never Get Back | A Memoir of Unlikely Survival</strong>
+          <span>Samina Ali</span>
+        </div>
+      </div>
+
+      <div class="photo-card">
+        <img src="non%20fiction%20books/35604796.jpg" alt="Non-fiction book" loading="lazy" />
+        <div class="photo-caption">
+          <strong>What Is Real?</strong>
+          <span>Adam Becker</span>
+        </div>
+      </div>
+
+      <div class="photo-card">
+        <img src="non%20fiction%20books/4BFEA9E40F924D1DAF685D805624EC8D81DD075B.jpeg" alt="Non-fiction book" loading="lazy" />
+        <div class="photo-caption">
+          <strong>Nomad Century | How Climate Migration Will Reshape Our World</strong>
+          <span>Gaia Vince</span>
+        </div>
+      </div>
+
+      <div class="photo-card">
+        <img src="non%20fiction%20books/71HfYvoP1jL._AC_UF1000,1000_QL80_.jpg" alt="Non-fiction book" loading="lazy" />
+        <div class="photo-caption">
+          <strong>Woman at Point Zero</strong>
+          <span>Nawal El Saadawi</span>
+        </div>
+      </div>
+
+      <div class="photo-card">
+        <img src="non%20fiction%20books/61gwba1pQnL._AC_UF1000,1000_QL80_.jpg" alt="Non-fiction book" loading="lazy" />
+        <div class="photo-caption">
+          <strong>When Breath Becomes Air</strong>
+          <span>Paul Kalanithi</span>
+        </div>
+      </div>
+    
+      </div>
+
+    </div>
+  </section>
+
+  <div class="bottom-spacer"></div>
+
+  <!-- Lightbox -->
+  <div id="lightbox">
+    <button id="lightbox-close" aria-label="Close">✕</button>
+    <img id="lightbox-img" src="" alt="" />
+    <div id="lightbox-caption"></div>
+  </div>
+
+  <script>
+    const cursor = document.getElementById('gaze-cursor');
+    document.addEventListener('mousemove', e => {
+      cursor.style.left = e.clientX + 'px';
+      cursor.style.top  = e.clientY + 'px';
+    });
+
+    const lb      = document.getElementById('lightbox');
+    const lbImg   = document.getElementById('lightbox-img');
+    const lbCap   = document.getElementById('lightbox-caption');
+    const lbClose = document.getElementById('lightbox-close');
+
+    document.querySelectorAll('.photo-card img').forEach(img => {
+      img.addEventListener('click', () => {
+        lbImg.src = img.src;
+        lbImg.alt = img.alt;
+        const card   = img.closest('.photo-card');
+        const title  = card.querySelector('strong')?.textContent || '';
+        const author = card.querySelector('span')?.textContent  || '';
+        lbCap.textContent = (author && author !== 'Author') ? `${title} · ${author}` : title;
+        lb.classList.add('open');
+        document.body.style.overflow = 'hidden';
+      });
+    });
+
+    lbClose.addEventListener('click', closeLightbox);
+    lb.addEventListener('click', e => { if (e.target === lb) closeLightbox(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+
+    function closeLightbox() {
+      lb.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+  </script>
+</body>
+</html>

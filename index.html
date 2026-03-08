@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arwa L. Adib — Cognitive Neuroscience & XR</title>
+  <meta name="description" content="Arwa is a PhD candidate in Cognitive Neuroscience at the University of Oregon, researching visual attention, gaze-based interaction, and adaptive XR systems." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    /* ─── Variables ─────────────────────────────────────────────── */
+    :root {
+      --cream:   #f2f4f1;
+      --ink:     #151a16;
+      --ink-mid: #404840;
+      --ink-low: #7d8880;
+      --accent:  #3d6b4f;
+      --accent-light: #c8ddd0;
+      --border:  #d4dbd5;
+      --max-w:   720px;
+      --serif: 'Cormorant Garamond', Georgia, serif;
+      --sans:  'DM Sans', system-ui, sans-serif;
+    }
+
+    /* ─── Reset & Base ──────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--cream);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.75;
+      font-weight: 300;
+      -webkit-font-smoothing: antialiased;
+      cursor: none;
+    }
+
+    /* ─── Custom Gaze Cursor ────────────────────────────────────── */
+    #gaze-cursor {
+      position: fixed;
+      width: 8px;
+      height: 8px;
+      background: var(--accent);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.08s ease, opacity 0.2s;
+      mix-blend-mode: multiply;
+    }
+
+    #gaze-cursor::after {
+      content: '';
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 28px; height: 28px;
+      border: 1px solid var(--accent);
+      border-radius: 50%;
+      opacity: 0.35;
+      transition: width 0.2s, height 0.2s, opacity 0.2s;
+    }
+
+    body:has(a:hover) #gaze-cursor,
+    body:has(button:hover) #gaze-cursor {
+      transform: translate(-50%, -50%) scale(1.8);
+    }
+
+    /* ─── Layout ────────────────────────────────────────────────── */
+    .container {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 2rem;
+    }
+
+    /* ─── Nav ───────────────────────────────────────────────────── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      padding: 1.25rem 0;
+      background: rgba(247, 244, 239, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.3s;
+    }
+
+    nav.scrolled { border-color: var(--border); }
+
+    nav .container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .nav-name {
+      font-family: var(--serif);
+      font-size: 1.05rem;
+      font-weight: 400;
+      letter-spacing: 0.01em;
+      text-decoration: none;
+      color: var(--ink);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: var(--ink-mid);
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--accent); }
+
+    /* ─── Hero ──────────────────────────────────────────────────── */
+    #hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding: 6rem 0 4rem;
+    }
+
+    #hero .container {
+      display: grid;
+      grid-template-columns: 1fr 200px;
+      gap: 4rem;
+      align-items: center;
+    }
+
+    .hero-text { opacity: 0; animation: fadeUp 0.9s ease 0.15s forwards; }
+
+    .hero-eyebrow {
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1.2rem;
+      font-weight: 400;
+    }
+
+    h1 {
+      font-family: var(--serif);
+      font-size: clamp(2.6rem, 5vw, 3.8rem);
+      font-weight: 300;
+      line-height: 1.12;
+      margin-bottom: 1.5rem;
+      letter-spacing: -0.01em;
+    }
+
+    h1 em {
+      font-style: italic;
+      color: var(--accent);
+    }
+
+    .hero-bio {
+      font-size: 0.95rem;
+      color: var(--ink-mid);
+      max-width: 520px;
+      margin-bottom: 2rem;
+    }
+
+    .hero-links {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-family: var(--sans);
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      text-decoration: none;
+      padding: 0.6rem 1.2rem;
+      border: 1px solid var(--ink);
+      color: var(--ink);
+      transition: background 0.2s, color 0.2s, border-color 0.2s;
+      cursor: none;
+    }
+
+    .btn:hover {
+      background: var(--ink);
+      color: var(--cream);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--cream);
+    }
+
+    .btn-accent:hover {
+      background: var(--ink);
+      border-color: var(--ink);
+    }
+
+    .hero-photo {
+      opacity: 0;
+      animation: fadeIn 1s ease 0.4s forwards;
+    }
+
+    .hero-photo .photo-frame {
+      width: 180px;
+      height: 220px;
+      background: var(--accent-light);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-photo .photo-frame::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, var(--accent-light) 0%, #9dbfaa 100%);
+    }
+
+    .hero-photo .photo-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      opacity: 0.7;
+    }
+
+    .hero-photo .photo-frame img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* ─── Section Base ──────────────────────────────────────────── */
+    section {
+      padding: 5rem 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .section-label {
+      font-size: 0.7rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.6rem;
+      font-weight: 400;
+    }
+
+    h2 {
+      font-family: var(--serif);
+      font-size: clamp(1.8rem, 3vw, 2.4rem);
+      font-weight: 300;
+      line-height: 1.2;
+      margin-bottom: 2.5rem;
+      letter-spacing: -0.01em;
+    }
+
+    h3 {
+      font-family: var(--serif);
+      font-size: 1.2rem;
+      font-weight: 400;
+      line-height: 1.3;
+      margin-bottom: 0.4rem;
+    }
+
+    p { color: var(--ink-mid); margin-bottom: 1rem; }
+    p:last-child { margin-bottom: 0; }
+
+    /* ─── About ─────────────────────────────────────────────────── */
+    #about .about-body {
+      max-width: 600px;
+      margin-bottom: 2rem;
+    }
+
+    #about .about-meta {
+      display: flex;
+      gap: 4rem;
+      flex-wrap: wrap;
+      align-items: flex-start;
+    }
+
+    #about .about-meta-col {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .tag-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .tag {
+      font-size: 0.72rem;
+      letter-spacing: 0.05em;
+      padding: 0.25rem 0.65rem;
+      background: var(--accent-light);
+      color: var(--accent);
+      border-radius: 0;
+    }
+
+    .contact-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .contact-row a {
+      font-size: 0.85rem;
+      color: var(--ink-mid);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .contact-row a:hover { color: var(--accent); }
+
+    /* ─── Research ──────────────────────────────────────────────── */
+    #research .research-intro {
+      font-size: 1.05rem;
+      color: var(--ink-mid);
+      margin-bottom: 3rem;
+      max-width: 600px;
+    }
+
+    .research-areas {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      margin-bottom: 3rem;
+    }
+
+    .research-area {
+      background: var(--cream);
+      padding: 1.75rem;
+      transition: background 0.2s;
+    }
+
+    .research-area:hover { background: #f0ebe3; }
+
+    .area-num {
+      font-family: var(--serif);
+      font-size: 1.8rem;
+      font-weight: 300;
+      color: var(--accent-light);
+      line-height: 1;
+      margin-bottom: 0.5rem;
+    }
+
+    .area-title {
+      font-family: var(--serif);
+      font-size: 1rem;
+      font-weight: 500;
+      margin-bottom: 0.5rem;
+      color: var(--ink);
+    }
+
+    .area-desc {
+      font-size: 0.85rem;
+      color: var(--ink-low);
+      margin: 0;
+    }
+
+    /* ─── Publications ──────────────────────────────────────────── */
+    .pub-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .pub-item {
+      padding: 1.5rem 0;
+      border-bottom: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    .pub-item:first-child { border-top: 1px solid var(--border); }
+
+    .pub-venue {
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.3rem;
+    }
+
+    .pub-title {
+      font-family: var(--serif);
+      font-size: 1.05rem;
+      font-weight: 400;
+      color: var(--ink);
+      margin-bottom: 0.25rem;
+      line-height: 1.4;
+    }
+
+    .pub-authors {
+      font-size: 0.82rem;
+      color: var(--ink-low);
+      margin: 0;
+    }
+
+    .pub-authors strong { color: var(--ink-mid); font-weight: 500; }
+
+    .pub-link {
+      font-size: 0.72rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-low);
+      text-decoration: none;
+      white-space: nowrap;
+      margin-top: 0.2rem;
+      transition: color 0.2s;
+    }
+
+    .pub-link:hover { color: var(--accent); }
+
+    /* ─── Projects ──────────────────────────────────────────────── */
+    .project-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+
+    .project-card {
+      border: 1px solid var(--border);
+      padding: 1.75rem;
+      transition: border-color 0.2s, transform 0.2s;
+      background: var(--cream);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .project-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--accent);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.3s ease;
+    }
+
+    .project-card:hover::before { transform: scaleX(1); }
+    .project-card:hover { border-color: var(--accent-light); }
+
+    .project-tag {
+      font-size: 0.68rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-low);
+      margin-bottom: 0.6rem;
+    }
+
+    .project-title {
+      font-family: var(--serif);
+      font-size: 1.1rem;
+      font-weight: 400;
+      margin-bottom: 0.6rem;
+      color: var(--ink);
+    }
+
+    .project-desc {
+      font-size: 0.85rem;
+      color: var(--ink-low);
+      line-height: 1.6;
+      margin-bottom: 1rem;
+    }
+
+    .project-links {
+      display: flex;
+      gap: 1rem;
+    }
+
+    .project-links a {
+      font-size: 0.72rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: var(--ink-mid);
+      transition: color 0.2s;
+    }
+
+    .project-links a:hover { color: var(--accent); }
+
+    /* ─── Project Detail Pages ───────────────────────────────────── */
+    .project-detail {
+      display: none;
+      min-height: 100vh;
+      padding: 7rem 0 5rem;
+    }
+
+    .project-detail.active { display: block; }
+
+    .detail-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: var(--ink-mid);
+      transition: color 0.2s;
+      margin-bottom: 3rem;
+      cursor: none;
+    }
+
+    .detail-back:hover { color: var(--accent); }
+
+    .detail-eyebrow {
+      font-size: 0.7rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.6rem;
+    }
+
+    .detail-title {
+      font-family: var(--serif);
+      font-size: clamp(1.8rem, 3vw, 2.6rem);
+      font-weight: 300;
+      line-height: 1.2;
+      margin-bottom: 1rem;
+      letter-spacing: -0.01em;
+    }
+
+    .detail-meta {
+      font-size: 0.82rem;
+      color: var(--ink-low);
+      margin-bottom: 2.5rem;
+      padding-bottom: 2rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .detail-body {
+      max-width: 600px;
+    }
+
+    .detail-body p {
+      font-size: 0.95rem;
+      line-height: 1.8;
+      color: var(--ink-mid);
+      margin-bottom: 1.25rem;
+    }
+
+    .detail-body h3 {
+      font-family: var(--serif);
+      font-size: 1.15rem;
+      font-weight: 400;
+      color: var(--ink);
+      margin: 2rem 0 0.5rem;
+    }
+
+    .detail-links {
+      display: flex;
+      gap: 1rem;
+      margin-top: 2.5rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ─── Misc ──────────────────────────────────────────────────── */
+    .misc-grid {
+      display: flex;
+      gap: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .pin-card {
+      text-decoration: none;
+      display: flex;
+      flex-direction: column;
+      width: 180px;
+      background: #fff;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.10);
+      padding: 0.65rem 0.65rem 1.1rem;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      cursor: none;
+    }
+
+    .pin-card:nth-child(1) { transform: rotate(-1.5deg); }
+    .pin-card:nth-child(2) { transform: rotate(1deg); }
+    .pin-card:nth-child(3) { transform: rotate(-0.8deg); }
+
+    .pin-card:hover {
+      transform: rotate(0deg) translateY(-6px) !important;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.14);
+    }
+
+    .pin-img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      display: block;
+      background: var(--accent-light);
+    }
+
+    .pin-img-placeholder {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: var(--accent-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+    }
+
+    .pin-label {
+      font-family: var(--serif);
+      font-size: 0.95rem;
+      font-weight: 400;
+      color: var(--ink);
+      text-align: center;
+      margin-top: 0.75rem;
+      line-height: 1.3;
+    }
+
+    .pin-sublabel {
+      font-size: 0.7rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-low);
+      text-align: center;
+      margin-top: 0.2rem;
+    }
+
+    /* ─── Contact ───────────────────────────────────────────────── */
+    #contact {
+      padding-bottom: 6rem;
+    }
+
+    #contact .contact-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+      align-items: start;
+    }
+
+    #contact .contact-left {}
+
+    #contact .contact-right {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      padding-top: 0.25rem;
+    }
+
+    .social-links {
+      display: flex;
+      gap: 1.5rem;
+      margin-top: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .social-links a {
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: var(--ink-mid);
+      transition: color 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .social-links a:hover { color: var(--accent); }
+
+    /* ─── Footer ────────────────────────────────────────────────── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1.5rem 0;
+    }
+
+    footer .container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    footer p {
+      font-size: 0.75rem;
+      color: var(--ink-low);
+      margin: 0;
+    }
+
+    /* ─── Animations ────────────────────────────────────────────── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ─── Responsive ────────────────────────────────────────────── */
+    @media (max-width: 680px) {
+      body { cursor: auto; }
+      #gaze-cursor { display: none; }
+
+      #hero .container {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+      }
+
+      .hero-photo { order: -1; }
+      .hero-photo .photo-frame { width: 120px; height: 150px; }
+
+      #about .about-grid,
+      .research-areas,
+      .project-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .misc-grid { justify-content: center; }
+      .pin-card { width: 150px; }
+
+      .pub-item { grid-template-columns: 1fr; }
+      #contact .contact-inner { grid-template-columns: 1fr; }
+
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Gaze cursor -->
+  <div id="gaze-cursor"></div>
+
+  <!-- ─── Nav ─────────────────────────────────────────────────── -->
+  <nav id="nav">
+    <div class="container">
+      <a href="#hero" class="nav-name">Arwa L. Adib</a>
+      <ul class="nav-links">
+        <li><a href="#about">About</a></li>
+        <li><a href="#research">Research</a></li>
+        <li><a href="#publications">Publications</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#misc">Misc</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main>
+
+    <!-- ─── Hero ───────────────────────────────────────────────── -->
+    <section id="hero">
+      <div class="container">
+        <div class="hero-text">
+          <p class="hero-eyebrow">PhD Candidate · Cognitive Neuroscience</p>
+          <h1>Visual attention<br>in <em>immersive</em><br>worlds.</h1>
+          <p class="hero-bio">
+            I study how humans allocate attention in XR environments — and how gaze-driven AI can adapt to them in real time. Based at the University of Oregon's Integrative Perception Lab.
+          </p>
+          <div class="hero-links">
+            <a href="#research" class="btn btn-accent">Research</a>
+            <a href="mailto:aladi@uoregon.edu" class="btn">Email</a>
+          </div>
+        </div>
+        <div class="hero-photo">
+          <div class="photo-frame">
+            <img src="img_4627.jpeg" alt="Arwa" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── About ──────────────────────────────────────────────── -->
+    <section id="about">
+      <div class="container">
+        <p class="section-label">About</p>
+        <h2>About Me</h2>
+        <div class="about-body reveal">
+          <p>I'm a third-year PhD student in Cognitive Neuroscience at the University of Oregon, where I work in the Integrative Perception Lab. My research sits at the intersection of visual attention, eye tracking, and adaptive extended reality — asking how the brain prioritizes information in immersive, dynamic environments, and how intelligent systems can respond to those priorities in real time.</p>
+          <p> Throughout my PhD, I've completed internships at Dolby Laboratories and TRIPP Inc.</p>
+          <p>At Dolby, I worked with the vision science team to quantify human depth perception thresholds using stereoscopic projection systems.</p>
+          <p>At TRIPP, I designed and ran an end-to-end study using a gaze-controlled VR game to study visual attention, user engagement, and decision making via eye-tracking.</p>
+          <p>Previously, I received my B.A. in neuroscience & behavior at Barnard College of Columbia University.
+        </div>
+        <div class="about-meta reveal">
+          <div class="about-meta-col">
+            <p class="section-label" style="margin-bottom:0.4rem;">Research interests</p>
+            <div class="tag-group">
+              <span class="tag">Visual Attention</span>
+              <span class="tag">Eye Tracking</span>
+              <span class="tag">Gaze-Driven AI</span>
+              <span class="tag">Adaptive Systems</span>
+              <span class="tag">HCI</span>
+              <span class="tag">Accessibility-Focused Innovation</span>
+              <span class="tag">Human Factors for Immersive Displays</span>
+              <span class="tag">Depth Perception & Stereoscopic Vision in AR/VR</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── Research ───────────────────────────────────────────── -->
+    <section id="research">
+      <div class="container">
+        <p class="section-label">Research</p>
+        <h2>What I Study</h2>
+        <p class="research-intro reveal">
+          My work centers on understanding and modeling attentional behavior in immersive environments — with the goal of building AI systems that can sense, predict, and adapt to where humans look and why.
+        </p>
+        <div class="research-areas reveal">
+          <div class="research-area">
+            <div class="area-num">01</div>
+            <div class="area-title">Gaze-Based Interaction in XR</div>
+            <p class="area-desc">Designing and evaluating gaze-driven interfaces in VR/AR, with a focus on naturalness, cognitive load, and attentional salience.</p>
+          </div>
+          <div class="research-area">
+            <div class="area-num">02</div>
+            <div class="area-title">Visual Attention & Priority</div>
+            <p class="area-desc">Studying how top-down goals and bottom-up salience compete to direct fixations during complex, dynamic tasks.</p>
+          </div>
+          <div class="research-area">
+            <div class="area-num">03</div>
+            <div class="area-title">Multimodal Sensing & ML</div>
+            <p class="area-desc">Applying RNNs, CNNs, and multimodal fusion architectures to model and predict gaze behavior from perceptual and contextual signals.</p>
+          </div>
+          <div class="research-area">
+            <div class="area-num">04</div>
+            <div class="area-title">Adaptive AI Systems</div>
+            <p class="area-desc">Building systems that use real-time gaze data to personalize XR experiences — adjusting rendering, content, and feedback to user state.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── Publications ──────────────────────────────────────── -->
+    <section id="publications">
+      <div class="container">
+        <p class="section-label">Publications</p>
+        <h2>Selected Work</h2>
+        <div class="pub-list reveal">
+
+          <div class="pub-item">
+            <div>
+              <p class="pub-venue">In preparation · Psychological Science</p>
+              <p class="pub-title">Visual detection in 3D virtual reality: Eccentricity, target speed, and size govern gaze-based observation in a naturalistic reward-foraging task</p>
+              <p class="pub-authors"><strong>Arwa L. Adib</strong>, David Schwarz</p>
+            </div>
+            
+          </div>
+
+          <div class="pub-item">
+            <div>
+              <p class="pub-venue">In preparation · Journal of Vision</p>
+              <p class="pub-title">Reward expectation overrides physical salience: Value-driven attentional capture in immersive 3D virtual reality</p>
+              <p class="pub-authors"><strong>Arwa L. Adib</strong>, David Schwarz</p>
+            </div>
+            
+          </div>
+
+          <div class="pub-item">
+            <div>
+              <p class="pub-venue">In preparation · Journal of Vision</p>
+              <p class="pub-title">Continuous oculomotor signatures of reward-guided attention in immersive VR: Gaze proximity, saccade vigor, and search effort as graded measures of value-driven orienting</p>
+              <p class="pub-authors"><strong>Arwa L. Adib</strong>, David Schwarz</p>
+            </div>
+            
+          </div>
+
+          <div class="pub-item">
+            <div>
+              <p class="pub-venue">In preparation · Virtual Reality</p>
+              <p class="pub-title">Head movement partially compensates for peripheral eccentricity in VR: Comparing head-only, gaze-only, and combined models of visual detection in a head-mounted VR task</p>
+              <p class="pub-authors"><strong>Arwa L. Adib</strong>, David Schwarz</p>
+            </div>
+
+          </div>
+
+          <div class="pub-item">
+            <div>
+              <p class="pub-venue">In preparation · Journal of Environmental Psychology</p>
+              <p class="pub-title">Fractal dimension of virtual natural environments modulates physiological stress recovery</p>
+              <p class="pub-authors"><strong>Arwa L. Adib</strong>, Margaret E. Sereno</p>
+            </div>
+          
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── Projects ──────────────────────────────────────────── -->
+    <section id="projects">
+      <div class="container">
+        <p class="section-label">Projects</p>
+        <h2>Featured Work</h2>
+        <div class="project-grid reveal">
+
+          <div class="project-card">
+            <p class="project-tag">TRIPP · VR · Pyschophysics · Eye Tracking</p>
+            <p class="project-title">Gaze-Driven Interaction in VR</p>
+            <p class="project-desc">A VR coin-collection paradigm built in Unity for the HTC Vive Focus Vision, instrumenting attentional priority during goal-directed search using Cognitive3D gaze and raw sensor data</p>
+            <div class="project-links">
+              <a href="https://github.com/arwaleilah/tripp_sap" target="_blank">GitHub ↗</a><!-- TODO: update repo URL -->
+              <a href="#" onclick="showProject('project-gaze'); return false;">Learn more ↗</a>
+            </div>
+          </div>
+
+          <div class="project-card">
+            <p class="project-tag">Dolby · Psychophysics · Eye Tracking</p>
+            <p class="project-title">3D Stereoscopic Perception Research</p>
+            <p class="project-desc">Psychophysical experiments measuring depth perception JNDs with stereoscopic projection systems at Dolby Laboratories, informing display technology development.</p>
+            <div class="project-links">
+              <a href="#" onclick="showProject('project-dolby'); return false;">Learn more ↗</a>
+            </div>
+          </div>
+
+          <div class="project-card">
+            <p class="project-tag">VR · Biometrics · Psychophysics · Visual Complexity · Biophilic Design</p>
+            <p class="project-title">Fractal Dimensions & Stress Recovery in VR</p>
+            <p class="project-desc">Measured how exposure to fractal patterns in natural environments accelerates stress recovery, using psychophysiological signals and perceptual ratings</p>
+            <div class="project-links">
+             <a href="#" onclick="showProject('project-fractal'); return false;">Learn more ↗</a>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── Misc ──────────────────────────────────────────────── -->
+    <section id="misc">
+      <div class="container">
+        <p class="section-label">Misc</p>
+        <h2>Beyond the lab :)</h2>
+        <div class="misc-grid reveal">
+
+          <a class="pin-card" href="pnw.html">
+            <div class="pin-img-placeholder">
+            <img src="pnw.jpeg" alt="Exploring the PNW" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;" />
+            </div>
+
+            <p class="pin-label">Exploring the PNW</p>
+            <p class="pin-sublabel">Pacific Northwest Adventures</p>
+          </a>
+
+          <a class="pin-card" href="https://www.instagram.com/dil_khaatahai" target="_blank">
+            <div class="pin-img-placeholder">
+            <img src="cheesecake.jpeg" alt="Cooking & Baking" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;" />
+</div>
+
+            <p class="pin-label">Cooking & Baking</p>
+            <p class="pin-sublabel">@dil_khaatahai</p>
+          </a>
+
+             <a class="pin-card" href="reading.html">
+            <div class="pin-img-placeholder">
+           <img src="books.jpg" alt="Recent Reads I've Loved" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;" />
+</div>
+
+            <p class="pin-label">Reading</p>
+            <p class="pin-sublabel">Recent Reads</p>
+          </a>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── Contact ────────────────────────────────────────────── -->
+    <section id="contact">
+      <div class="container">
+        <div class="contact-inner reveal">
+          <div class="contact-left">
+            <p class="section-label">Contact</p>
+            <h2>Get in touch</h2>
+            <p>I'm always happy to talk about research, potential collaborations, or industry opportunities. Feel free to reach out by email or connect on LinkedIn.</p>
+          </div>
+          <div class="contact-right">
+            <a href="mailto:aladi@uoregon.edu" class="btn btn-accent">aladi@uoregon.edu</a>
+            <div class="social-links">
+              <a href="https://linkedin.com/in/arwaladib" target="_blank">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6zM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg>
+                LinkedIn
+              </a>
+              <a href="https://github.com/arwaleilah" target="_blank">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+                GitHub
+              </a>
+              <a href="https://scholar.google.com/citations?user=i3eYGiYAAAAJ&hl=en" target="_blank">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zM5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z"/></svg>
+                Google Scholar
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ─── Project Detail: Gaze VR ───────────────────────────── -->
+  <div id="project-gaze" class="project-detail">
+    <div class="container">
+      <a href="#" class="detail-back" onclick="hideProject('project-gaze'); return false;">← Back to home</a>
+      <p class="detail-eyebrow">TRIPP · VR · Eye Tracking</p>
+      <h2 class="detail-title">Gaze-Driven Interaction in VR</h2>
+      <p class="detail-meta">Internship project · TRIPP Inc. · 2025-</p>
+      <div class="detail-body">
+        <p>Where you look shapes what you want. That's the core intuition behind my internship project at TRIPP Inc. — and building the experiment to test it turned out to be as interesting as the science itself. <p>
+        <p>The research question: how do visual field positioning and reward value interact to influence attentional allocation and decision-making in VR? Specifically, does increasing the value of a target override the attentional biases that normally favor objects in central vision? And how do size and speed trade off when reward is on the line? <p>
+        <h3>What I Built:</h3>
+        <p>To answer these questions, I designed and implemented a gaze-controlled VR experiment from the ground up. Participants navigated a virtual environment using their gaze.
+        <p>Their goal?</p>
+        <p>Collect as many coins as possible.</p>
+        <p>Targets (coins) varied across conditions in their visual eccentricity, size, speed, and assigned reward value, letting me isolate how each factor independently and jointly influenced where people looked and what they chose to pursue.<p>
+        <p>The experiment ran on a head-mounted display (HTC VIVE) with embedded eye tracking, with all gaze and behavioral data logged through Cognitive3D for downstream analysis.</p> 
+        <h3>The hardest technical problem: taming the gaze signal</h3>
+        <p>Raw eye tracking data is noisy — eyes make constant involuntary movements that would make a gaze-driven controller feel unstable and exhausting. I implemented a two-stage EMA (exponential moving average) smoothing pipeline: a first pass to suppress high-frequency noise and tracking artifacts, and a second pass applied specifically to the visual feedback seen by the participant. Decoupling these two stages was a key design decision — it let me tune signal quality for analysis independently from the smoothness of the experience, without one compromising the other.</p>
+        </p>This mattered because the same gaze signal was doing double duty: driving the interaction and generating the behavioral data.</p>
+        <h3>Implications</h3>
+        <p>Understanding how eccentricity and reward interact has real implications for interface design, particularly in XR environments where content is distributed across a wide field of view. If high-value targets can pull attention out of central vision, that changes how you think about information placement, notification design, and adaptive systems that respond to where users are actually looking. The experiment was a controlled step toward building that understanding.</p>
+        <p>Beyond performance and design, gaze-driven interfaces carry significant implications for accessibility. For users with limited or no motor capabilities, eye tracking offers a hands-free, low-fatigue control modality that doesn't require physical input of any kind. Building robust, research-grounded gaze controllers — ones that can handle real-world noise, varying visual conditions, and individual differences in eye movement behavior — is foundational work for making that promise practical.</p>
+        <p> Stay tuned for what our analyses from this project uncovers!</p>
+      </div>
+      <div class="detail-links">
+        <a href="https://github.com/arwaleilah/tripp_sap" target="_blank" class="btn">GitHub ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── Project Detail: Dolby ─────────────────────────────── -->
+  <div id="project-dolby" class="project-detail">
+    <div class="container">
+      <a href="#" class="detail-back" onclick="hideProject('project-dolby'); return false;">← Back to home</a>
+      <p class="detail-eyebrow">Dolby · Psychophysics · Eye Tracking</p>
+      <h2 class="detail-title">3D Stereoscopic Perception Research</h2>
+      <p class="detail-meta">Internship project · Dolby Laboratories · May - August 2025</p>
+      <div class="detail-body">
+        <h3>Measuring What the Eye Can Barely Detect: Depth Perception Research at Dolby</h3>
+        <p>How small a difference in depth can a human actually perceive? That deceptively simple question sits at the heart of stereoscopic display science — and trying to answer it rigorously turned out to be as much an engineering problem as a perceptual one.</p>
+        <p>At Dolby Laboratories, I worked alongside vision scientists and engineers to develop psychophysical paradigms for quantifying depth perception thresholds. The goal was to measure just noticeable differences (JNDs) in perceived depth — the minimum change in a depth cue that a viewer can reliably detect — with direct applications to 3D display optimization, AR/VR rendering, and image compression algorithms.</p>
+        <h3>The Experiment:</h3>
+        <p>We focused on two depth cues: binocular disparity and motion parallax.</p>
+        <p>Binocular disparity is the slight horizontal offset between what your left and right eyes see — the primary signal your brain uses to compute depth. Motion parallax is the way objects at different depths shift differently as you move.</p>
+        <p>Together, these cues combine to produce a rich, stable sense of three-dimensional space. We wanted to know, precisely, how much manipulation of each cue influences perceived depth at various distances.</p>
+        <p>The experimental setup used 3D glasses and a stereoscopic projection system with frame-sequential rendering: alternating left and right eye images at 120 Hz, fast enough that the brain fuses them into a single 3D percept. I developed the experimental protocols, stimulus pipelines, and analysis scripts in Python and R to systematically vary disparity across trials and fit psychometric functions to participant response data.</p>
+        <h3>When the hardware lies to you...</h3>
+        <p>The most instructive part of the project had nothing to do with perception — it was discovering that our projector wasn't actually doing what it claimed. Frame-sequential stereo depends entirely on the display delivering a true 120 Hz signal. However, after weeks of trying to find the error in our DIY 3D glasses Unity plugin that we thought was causing the jitter in our stimuli, we decided to double check the hardware.</p> 
+        <p>To verify performance, we rendered a video with a frame counter visible on screen at 120fps, played it back, and filmed it in slow motion. What we saw was unambiguous: frames were being dropped routinely. The display was not hitting 120 Hz. We pivoted to side-by-side rendering — a different stereoscopic technique that doesn't rely on temporal alternation — but ran into a separate wall: our Unity plugin for the 3D glasses couldn't be made to work reliably enough for controlled experimentation.</p>
+        <h3>What we learned</h3>
+        <p>We couldn't get clean JND data out of that projector. But the project taught me something more durable: hardware constraints are real, they're not always disclosed accurately in spec sheets, and validating your measurement instrument before running participants is not optional!</p>
+        <p>The findings and calibration challenges we documented fed into Dolby's refinement of experimental procedures for stereoscopic display evaluation, and the experience shaped how I think about the relationship between display fidelity and perceptual measurement across all of my XR research since.</p>
+      </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── Project Detail: Fractal ───────────────────────────── -->
+  <div id="project-fractal" class="project-detail">
+    <div class="container">
+      <a href="#" class="detail-back" onclick="hideProject('project-fractal'); return false;">← Back to home</a>
+      <p class="detail-eyebrow">VR · Biometrics · Visual Complexity · Biophilic Design</p>
+      <h2 class="detail-title">Fractal Dimensions & Stress Recovery in VR</h2>
+      <p class="detail-meta">Research Project· University of Oregon · 2023-2024</p>
+      <div class="detail-body">
+        <h3>Does Visual Complexity Affect How Quickly We Recover from Stress? A VR Study on Fractal Environments</h3>
+        <p>Nature has a way of making stress feel smaller. Stand in a forest long enough and something physiological shifts — your heart rate slows, your shoulders drop, the noise in your head quiets. Researchers have long suspected that the fractal geometry of natural environments — the branching patterns of trees, the jagged edges of coastlines, the recursive spirals of leaves — plays a role in that effect. My first-year project set out to test that idea directly, in virtual reality, with physiological measurements.</p>
+        <h3>The Research Question:</h3>
+        <p>Fractal dimension (D) is a measure of visual complexity — specifically, how much detail is present across different scales of a pattern. Natural scenes tend to cluster around mid-range values, roughly D = 1.3 to 1.5. My question: does the fractal dimension of a virtual landscape meaningfully affect how fast the body recovers from acute stress? And does what people feel match what their physiology is actually doing?</p>
+        <h3>The Experiment:</h3>
+        <p>To induce stress reliably, I used the Montreal Imaging Stress Task (MIST) — a time-pressured mental arithmetic paradigm with social evaluation built in. After each stressor, participants were placed in one of five VR mountain landscapes I built in Blender and Unity, each designed to have a specific fractal dimension: 2.1, 2.2, 2.3, 2.5, or 2.7. The environments were visually matched in overall content — the same alpine lake setting — with fractal complexity systematically varied across them. Heart rate was recorded continuously throughout, and participants completed surveys after each scene.
+        <p>The design was within-subjects: each participant cycled through all five scenes, with a MIST stressor preceding each one, giving me both physiological recovery trajectories and subjective responses across the full dimension range.</p>
+        <h3>What the data showed-- and where it got interesting</h3>
+        <p>The physiological results were largely clean. Scenes at dimensions 2.1, 2.3, and 2.7 all produced significantly faster heart rate recovery compared to the 2.2 reference scene. Scene 2.5 showed a slight negative effect, roughly in line with our hypothesis. A mixed linear model controlling for sex and age traits confirmed fractal dimension as a significant predictor of recovery rate.</p>
+        <p>Then the subjective data complicated things. Participants rated the highest complexity scene — D = 2.7 — as the most anxiety-inducing and the least restorative of all five conditions. But their hearts recovered fastest in that same scene. Physiologically it looked like recovery; subjectively it felt like stress.
+        <p>This dissociation between physiological and subjective response turned out to be the most theoretically interesting finding of the project. One interpretation is that heart rate is not a clean proxy for stress recovery — it is also a measure of cognitive engagement. A participant actively navigating a visually rich VR landscape, tracking detail, and making movement decisions, is cognitively engaged in a way that elevates heart rate. A participant who finds the environment overwhelming and simply stops interacting is not.</p>
+        <p>Critically, the eye tracking and Unity log data revealed that a meaningful number of participants in the highest-complexity condition — D = 2.7 — did exactly that: they closed their eyes and chose not to navigate through the scene at all. Their heart rates dropped, not because the fractal environment was restoring them, but because they had disengaged entirely. The physiological "recovery" signal was real, but its cause was withdrawal rather than restoration.</p>
+        <h3>Implications</h3>
+        <p>The applied angle here is direct: if fractal dimension reliably modulates physiological stress recovery, it becomes a meaningful design variable — for virtual environments used in mental health contexts, for built environments like hospitals or offices, and for any XR experience where emotional regulation is part of the design goal. The finding that mid-range complexity (D = 2.1–2.3) produces both physiological recovery and a subjectively restorative experience suggests that the sweet spot is naturalistic complexity, the kind our visual system has evolved alongside.</p>
+        </div>
+      <div class="detail-links">
+        <a href="#" class="btn">GitHub ↗</a><!-- TODO: add repo URL -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── Footer ─────────────────────────────────────────────── -->
+  <footer>
+    <div class="container">
+      <p>© 2025 Arwa. Built with HTML & hosted on GitHub Pages.</p>
+      <p>University of Oregon · Department of Psychology</p>
+    </div>
+  </footer>
+
+  <!-- ─── Scripts ────────────────────────────────────────────── -->
+  <script>
+    // Gaze cursor
+    const cursor = document.getElementById('gaze-cursor');
+    document.addEventListener('mousemove', e => {
+      cursor.style.left = e.clientX + 'px';
+      cursor.style.top  = e.clientY + 'px';
+    });
+
+    // Nav scroll state
+    const nav = document.getElementById('nav');
+    window.addEventListener('scroll', () => {
+      nav.classList.toggle('scrolled', window.scrollY > 20);
+    });
+
+    // Project detail pages
+    const mainEl = document.querySelector('main');
+    const footerEl = document.querySelector('footer');
+
+    function showProject(id) {
+      mainEl.style.display = 'none';
+      footerEl.style.display = 'none';
+      document.getElementById(id).classList.add('active');
+      window.scrollTo(0, 0);
+    }
+
+    function hideProject(id) {
+      document.getElementById(id).classList.remove('active');
+      mainEl.style.display = '';
+      footerEl.style.display = '';
+      window.scrollTo(0, document.getElementById('projects').offsetTop - 80);
+    }
+
+    // Scroll reveal
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach((entry, i) => {
+        if (entry.isIntersecting) {
+          setTimeout(() => entry.target.classList.add('visible'), i * 80);
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1 });
+    reveals.forEach(el => observer.observe(el));
+  </script>
+
+</body>
+</html>
